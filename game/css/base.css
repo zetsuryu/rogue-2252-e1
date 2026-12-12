@@ -1,0 +1,481 @@
+/* Lanternfall base: stage scaling, backdrop, HUD, buttons, overlays. */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  background: #04121e;
+  overflow: hidden;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, system-ui, sans-serif;
+  color: #eaf6f8;
+  user-select: none;
+}
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #0d3550 0%, transparent 60%),
+    #04121e;
+}
+
+/* The game is designed at 1280x480 and scaled to fit any desktop window,
+   so layout never reflows and screenshots are pixel-true. */
+#stage {
+  position: relative;
+  width: 1280px;
+  height: 480px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(140, 220, 235, 0.18);
+  transform-origin: center center;
+}
+
+#stage.shaking {
+  animation: stage-shake 0.32s ease-out;
+}
+
+@keyframes stage-shake {
+  0% { translate: 0 0; }
+  20% { translate: -7px 3px; }
+  45% { translate: 6px -3px; }
+  70% { translate: -4px 2px; }
+  100% { translate: 0 0; }
+}
+
+.backdrop-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#app {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+button:focus-visible {
+  outline: 3px solid #ffd97a;
+  outline-offset: 2px;
+}
+
+.icon {
+  display: inline-block;
+  vertical-align: -3px;
+  flex: none;
+}
+
+/* ---------- HUD ---------- */
+
+.hud {
+  position: relative;
+  z-index: 30;
+  height: 46px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  background: linear-gradient(180deg, rgba(4, 26, 40, 0.94), rgba(4, 26, 40, 0.78));
+  border-bottom: 1px solid rgba(140, 220, 235, 0.22);
+  backdrop-filter: blur(3px);
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  font-size: 16px;
+  color: #ffd97a;
+  text-shadow: 0 0 14px rgba(255, 180, 60, 0.55);
+  white-space: nowrap;
+}
+
+.hud-brand .icon {
+  color: #ffb63e;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(10, 48, 68, 0.85);
+  border: 1px solid rgba(140, 220, 235, 0.28);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hud-pill.hp-pill {
+  border-color: rgba(255, 120, 130, 0.55);
+  color: #ffd9dc;
+}
+
+.hud-pill.gold-pill {
+  border-color: rgba(255, 205, 90, 0.55);
+  color: #ffe9ad;
+}
+
+.hud-pill .icon {
+  color: #9fdcf0;
+}
+
+.hud-pill.hp-pill .icon {
+  color: #ff8a94;
+}
+
+.hud-pill.gold-pill .icon {
+  color: #ffd24d;
+}
+
+.hud-hpbar {
+  width: 110px;
+  height: 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.hud-hpbar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #e8455a, #ff8a5c);
+  transition: width 0.35s ease;
+}
+
+.hud-spacer {
+  flex: 1;
+}
+
+.hud-relics {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.relic-chip {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #2b6a80, #0c3044 72%);
+  border: 2px solid #ffd97a;
+  color: #ffe9ad;
+  box-shadow: 0 0 10px rgba(255, 190, 70, 0.35);
+}
+
+.relic-chip:hover {
+  transform: translateY(-2px);
+}
+
+.hud-button {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(140, 220, 235, 0.4);
+  background: rgba(12, 56, 78, 0.9);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.hud-button:hover {
+  background: rgba(22, 84, 112, 0.95);
+  border-color: #ffd97a;
+}
+
+/* ---------- shared scene pieces ---------- */
+
+.scene {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scene-heading {
+  text-align: center;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #fff3d6;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 190, 70, 0.35);
+}
+
+.scene-subheading {
+  text-align: center;
+  font-size: 15.5px;
+  color: #bfe6f2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.big-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 30px;
+  border-radius: 14px;
+  border: 2px solid #ffce6b;
+  background: linear-gradient(180deg, #ffb63e, #e07f1f);
+  color: #2a1602;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 0 #9a5510, 0 14px 28px rgba(0, 0, 0, 0.45);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+.big-button:hover:not(:disabled) {
+  filter: brightness(1.09);
+  transform: translateY(-1px);
+}
+
+.big-button:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #9a5510, 0 8px 16px rgba(0, 0, 0, 0.45);
+}
+
+.big-button:disabled {
+  filter: grayscale(0.7) brightness(0.75);
+  cursor: not-allowed;
+}
+
+.ghost-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 13px;
+  border: 2px solid rgba(150, 225, 245, 0.55);
+  background: rgba(8, 44, 64, 0.82);
+  color: #dff4fb;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.ghost-button:hover:not(:disabled) {
+  border-color: #ffd97a;
+  background: rgba(16, 70, 98, 0.92);
+}
+
+.ghost-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.panel {
+  background: linear-gradient(180deg, rgba(8, 42, 62, 0.94), rgba(5, 28, 44, 0.96));
+  border: 1.5px solid rgba(140, 220, 235, 0.35);
+  border-radius: 18px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.key-hint {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-bottom-width: 3px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff;
+}
+
+/* ---------- floating combat text ---------- */
+
+#fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fx-float {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 255, 255, 0.35);
+  animation: fx-rise 1.05s ease-out forwards;
+  white-space: nowrap;
+}
+
+.fx-float.fx-hit { color: #ffd24d; font-size: 36px; }
+.fx-float.fx-playerHurt { color: #ff6b7a; font-size: 34px; }
+.fx-float.fx-block, .fx-float.fx-blocked { color: #8fdcff; font-size: 21px; }
+.fx-float.fx-heal { color: #7dffb0; font-size: 24px; }
+.fx-float.fx-poison { color: #b6ff5e; font-size: 26px; }
+.fx-float.fx-buff { color: #ffd97a; font-size: 20px; }
+.fx-float.fx-debuff { color: #d9a7ff; font-size: 20px; }
+.fx-float.fx-death { color: #ffffff; font-size: 30px; letter-spacing: 0.18em; }
+.fx-float.fx-energy, .fx-float.fx-gold { color: #ffe28a; font-size: 21px; }
+.fx-float.fx-revive { color: #ffb63e; font-size: 32px; }
+.fx-float.fx-turnStart { color: #bfe6f2; font-size: 22px; letter-spacing: 0.22em; }
+.fx-float.fx-enemyAct { color: #ffb3ba; font-size: 19px; }
+.fx-float.fx-draw { color: #bfe6f2; font-size: 19px; }
+
+@keyframes fx-rise {
+  0% { opacity: 0; translate: 0 14px; scale: 0.7; }
+  14% { opacity: 1; scale: 1.18; }
+  30% { scale: 1; }
+  72% { opacity: 1; }
+  100% { opacity: 0; translate: 0 -52px; scale: 0.98; }
+}
+
+.flash-red {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(220, 30, 50, 0.42) 100%);
+  animation: flash-fade 0.45s ease-out forwards;
+}
+
+@keyframes flash-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ---------- toast / tooltip ---------- */
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  z-index: 70;
+  transform: translateX(-50%);
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(5, 30, 46, 0.95);
+  border: 1.5px solid #ffd97a;
+  color: #fff3d6;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  animation: toast-in 0.22s ease-out;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; translate: 0 -10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 80;
+  max-width: 300px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: rgba(4, 24, 38, 0.97);
+  border: 1.5px solid rgba(255, 217, 122, 0.75);
+  color: #eaf6f8;
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.tooltip strong {
+  color: #ffd97a;
+}
+
+/* ---------- overlays (deck view, help, card picker) ---------- */
+
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(2, 14, 24, 0.78);
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(2px);
+}
+
+.overlay-panel {
+  width: 1060px;
+  max-height: 428px;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 22px;
+}
+
+.overlay-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.overlay-title {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #fff3d6;
+}
+
+.overlay-scroll {
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #2b6a80 transparent;
+}
+
+.deck-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  padding: 8px 2px 14px;
+}
+
+.help-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 34px;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: #d7eef6;
+}
+
+.help-columns b {
+  color: #ffd97a;
+}

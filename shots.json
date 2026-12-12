@@ -1,0 +1,18 @@
+[
+  {
+    "name": "01-combat.jpg",
+    "query": "?scene=combat&seed=EMBER-KEEPER-417"
+  },
+  {
+    "name": "02-map.jpg",
+    "query": "?scene=map&seed=EMBER-KEEPER-417"
+  },
+  {
+    "name": "03-reward.jpg",
+    "query": "?scene=reward&seed=EMBER-KEEPER-417"
+  },
+  {
+    "name": "04-title.jpg",
+    "query": "?scene=title&seed=EMBER-KEEPER-417"
+  }
+]
